@@ -1,5 +1,5 @@
 {
-  "name": "transcription-workflow.json",
+  "name": "transcription-workflow.",
   "nodes": [
     {
       "parameters": {
@@ -205,7 +205,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "d40c18f0-3ee9-44eb-b57a-228f3348761c",
+  "versionId": "5fbe9682-8be2-417b-8810-f1766c25484c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "dba0589ef5732519da276b40a0702e014ec7862ed3b5e44e0c17597c53de96eb"

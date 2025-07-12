@@ -1,4 +1,4 @@
-**🎙️ Google Drive Audio Transcription to Notion (n8n Workflow)**
+# 🎙️ Google Drive Audio Transcription to Notion (n8n Workflow)
 
 This **n8n** workflow listens for new audio files uploaded to a specific **Google Drive** folder, transcribes them using **OpenAI Whisper or GPT**, and automatically creates a **Notion page** with the transcription or summary.
 

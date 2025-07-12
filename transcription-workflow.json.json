@@ -1,0 +1,215 @@
+{
+  "name": "transcription-workflow.json",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1rkrL5qZ4sxMA3oearyHUuZOxb_FCue4Z",
+          "mode": "list",
+          "cachedResultName": "recordings",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1rkrL5qZ4sxMA3oearyHUuZOxb_FCue4Z"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        0
+      ],
+      "id": "85c0c91f-bffb-4a03-ae17-493303aece62",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "2bGVwBLrZsexp29B",
+          "name": "Google Drive account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -120,
+        0
+      ],
+      "id": "3ad449fc-fe52-4f5b-bca2-b86ff78cd427",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "2bGVwBLrZsexp29B",
+          "name": "Google Drive account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        120,
+        0
+      ],
+      "id": "5b2ca073-1310-4631-8764-fb5416bf8a4e",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "fG4ZsQOCRWBh12oL",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Transcript:  {{ $json.text }}"
+            },
+            {
+              "content": "=Instruction:\nSummarize the audio content into plain text, following the structure below.\nRules:\nThe entire summary must not exceed 1500 characters.\nInclude and label all the following sections: title, summary, main_points, action_ite\nKeep the style clear, concise, and organized.\nUse short, natural-sounding bullet points for lists.\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        300,
+        0
+      ],
+      "id": "32844243-dea5-40ca-b872-95682fe8fb2d",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "fG4ZsQOCRWBh12oL",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pageId": {
+          "__rl": true,
+          "value": "https://www.notion.so/n8n-Transcriber-227a5cd7e5cb80659e8decd30984619f",
+          "mode": "url"
+        },
+        "title": "={{ $('Download file').item.json.originalFilename }}",
+        "blockUi": {
+          "blockValues": [
+            {
+              "type": "heading_1",
+              "textContent": "Summary:"
+            },
+            {
+              "textContent": "={{ $json.message.content }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "88ea0863-2f4e-4126-b9c4-e18b49b13889",
+      "name": "Create a page",
+      "credentials": {
+        "notionApi": {
+          "id": "H3qaP3uWbeascKBf",
+          "name": "Notion account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Create a page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d40c18f0-3ee9-44eb-b57a-228f3348761c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dba0589ef5732519da276b40a0702e014ec7862ed3b5e44e0c17597c53de96eb"
+  },
+  "id": "XlRg5cU4DdJl8s5s",
+  "tags": []
+}
